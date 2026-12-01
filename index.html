@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Screenshot Vault</title>
+  <meta name="description" content="Lightweight screenshot gallery for fast viewing and downloading." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232563eb'/><rect x='14' y='16' width='36' height='32' rx='5' fill='none' stroke='%23fff' stroke-width='4'/><circle cx='25' cy='27' r='3.5' fill='%23fff'/><path d='M16 42l10-10 8 8 6-6 8 8' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="m21 15-5-5L5 21" />
+          </svg>
+        </div>
+        <div>
+          <h1>Screenshot Vault</h1>
+          <p id="statsText" class="stats-text">Loading...</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="search-wrap" aria-label="Search screenshots">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input id="searchInput" type="search" placeholder="Search app, date, filename ( / )" autocomplete="off" />
+        </label>
+
+        <select id="sortSelect" class="control-select" aria-label="Sort screenshots">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="largest">Largest size</option>
+          <option value="smallest">Smallest size</option>
+        </select>
+
+        <button id="layoutBtn" class="icon-btn" type="button" title="Toggle cropped grid vs full aspect">
+          <span id="layoutLabel">Grid</span>
+        </button>
+
+        <button id="selectModeBtn" class="icon-btn" type="button" title="Select multiple screenshots to download">
+          Select
+        </button>
+
+        <button id="themeBtn" class="icon-btn square-btn" type="button" title="Toggle dark/light theme" aria-label="Toggle theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="filterBar" class="filter-bar" role="tablist" aria-label="Filter by source"></div>
+
+    <div id="selectionBar" class="selection-bar hidden">
+      <div class="selection-left">
+        <span id="selectedCount">0 selected</span>
+        <button id="selectVisibleBtn" class="text-btn" type="button">Select visible</button>
+        <button id="clearSelectionBtn" class="text-btn" type="button">Clear</button>
+      </div>
+      <div class="selection-right">
+        <button id="downloadZipBtn" class="primary-btn" type="button" disabled>Download ZIP</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="gallery" class="gallery mode-grid"></div>
+    <div id="emptyState" class="empty-state hidden">
+      <p>No screenshots match your filter.</p>
+      <button id="resetFiltersBtn" class="icon-btn" type="button">Reset filters</button>
+    </div>
+    <div id="loadMoreWrap" class="load-more-wrap hidden">
+      <button id="loadMoreBtn" class="icon-btn" type="button">Load more</button>
+      <span id="showingCount" class="showing-count"></span>
+    </div>
+  </main>
+
+  <!-- Lightweight Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+    <div class="lb-topbar">
+      <div class="lb-meta">
+        <span id="lbCounter" class="lb-counter"></span>
+        <span id="lbSource" class="badge"></span>
+        <span id="lbInfo" class="lb-info"></span>
+      </div>
+      <div class="lb-actions">
+        <button id="lbZoomBtn" class="lb-btn" type="button" title="Zoom (Z)">100%</button>
+        <button id="lbCopyBtn" class="lb-btn" type="button" title="Copy image to clipboard">Copy</button>
+        <a id="lbOpenBtn" class="lb-btn" target="_blank" rel="noopener" title="Open original in new tab">Open</a>
+        <a id="lbDownloadBtn" class="lb-btn lb-download" download title="Download original (D)">Download</a>
+        <button id="lbCloseBtn" class="lb-btn lb-close" type="button" title="Close (Esc)" aria-label="Close">&times;</button>
+      </div>
+    </div>
+
+    <div id="lbStage" class="lb-stage">
+      <button id="lbPrevBtn" class="lb-nav lb-prev" type="button" aria-label="Previous">&#8249;</button>
+      <div id="lbViewport" class="lb-viewport">
+        <img id="lbFullImg" class="lb-img lb-full" alt="" />
+        <img id="lbThumbPreview" class="lb-img lb-preview" alt="" />
+        <div id="lbSpinner" class="lb-spinner hidden" aria-hidden="true"></div>
+      </div>
+      <button id="lbNextBtn" class="lb-nav lb-next" type="button" aria-label="Next">&#8250;</button>
+    </div>
+
+    <div class="lb-bottom">
+      <div id="lbFilename" class="lb-filename"></div>
+      <div id="lbStrip" class="lb-strip"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./gallery-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
